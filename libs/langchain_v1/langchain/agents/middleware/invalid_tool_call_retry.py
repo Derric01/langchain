@@ -179,7 +179,7 @@ class InvalidToolCallRetryMiddleware(
             ToolMessage(
                 content=_default_error_message(tc),
                 name=tc.get("name") or "unknown",
-                tool_call_id=tc["id"],  # type: ignore[typeddict-item]
+                tool_call_id=tc["id"],
                 status="error",
             )
             for tc in pending

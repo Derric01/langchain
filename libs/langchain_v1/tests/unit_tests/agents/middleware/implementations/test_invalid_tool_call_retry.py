@@ -11,6 +11,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import BaseTool, tool
 from langgraph.runtime import Runtime
+from pydantic import Field
 
 from langchain.agents.factory import create_agent
 from langchain.agents.middleware import (
@@ -32,11 +33,12 @@ def write_file(file_path: str, content: str) -> str:
 class ScriptedModel(GenericFakeChatModel):
     """Fake model that returns scripted messages and records what it was sent."""
 
-    seen: list[list[Any]] = []
+    seen: list[list[Any]] = Field(default_factory=list)
 
     def bind_tools(
         self, tools: Sequence[dict[str, Any] | type | Callable[..., Any] | BaseTool], **_: Any
     ) -> "ScriptedModel":
+        del tools
         return self
 
     def _generate(self, messages: list[Any], *args: Any, **kwargs: Any) -> Any:
@@ -45,9 +47,7 @@ class ScriptedModel(GenericFakeChatModel):
 
 
 def _model(*replies: AIMessage) -> ScriptedModel:
-    model = ScriptedModel(messages=iter(replies))
-    model.seen = []
-    return model
+    return ScriptedModel(messages=iter(replies))
 
 
 def _malformed(call_id: str = "bad-1") -> AIMessage:
